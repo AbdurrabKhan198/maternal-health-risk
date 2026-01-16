@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maternal Health Risk Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.1) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(102, 126, 234, 0.8);
+            }
+        }
+
+        .hero-section {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .container-main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        .input-group-text {
+            background: transparent;
+            border: 2px solid #e0e0e0;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 576px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-section {
+            margin-top: 40px;
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .risk-badge.high {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .risk-badge.medium {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .risk-badge.low {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .info-text {
+            color: #666;
+            line-height: 1.8;
+            margin-top: 15px;
+        }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .form-section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px;
+            margin-top: 60px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-heartbeat"></i> Maternal Health Risk Assessment
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div>
+            <h1><i class="fas fa-heart"></i> Maternal Health Risk Prediction</h1>
+            <p>Advanced Machine Learning Based Health Risk Assessment System</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container-main">
+        <!-- Form Card -->
+        <div class="form-card">
+            <div class="form-section-title">
+                <i class="fas fa-clipboard-list"></i> Patient Health Information
+            </div>
+
+            <form action="{{url_for('index')}}" method="POST" id="healthForm">
+                <!-- First Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Age">
+                            <i class="fas fa-birthday-cake"></i> Age (Years)
+                        </label>
+                        <input type="number" class="form-control" name="Age" id="Age" 
+                               placeholder="Enter your age" min="15" max="120" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="SystolicBP">
+                            <i class="fas fa-tint"></i> Systolic BP (mmHg)
+                        </label>
+                        <input type="number" class="form-control" name="SystolicBP" id="SystolicBP" 
+                               placeholder="e.g., 120" required>
+                    </div>
+                </div>
+
+                <!-- Second Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="DiastolicBP">
+                            <i class="fas fa-tint"></i> Diastolic BP (mmHg)
+                        </label>
+                        <input type="number" class="form-control" name="DiastolicBP" id="DiastolicBP" 
+                               placeholder="e.g., 80" min="40" max="150" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="BS">
+                            <i class="fas fa-flask"></i> Blood Sugar (mg/dL)
+                        </label>
+                        <input type="text" class="form-control" name="BS" id="BS" 
+                               placeholder="e.g., 100"  required>
+                    </div>
+                </div>
+
+                <!-- Third Row -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="BodyTemp">
+                            <i class="fas fa-thermometer-half"></i> Body Temperature (°C)
+                        </label>
+                        <input type="number" class="form-control" name="BodyTemp" id="BodyTemp" 
+                               placeholder="e.g., 37.5"  required>
+                    </div>
+                    <div class="form-group">
+                        <label for="HeartRate">
+                            <i class="fas fa-pulse"></i> Heart Rate (bpm)
+                        </label>
+                        <input type="number" class="form-control" name="HeartRate" id="HeartRate" 
+                               placeholder="e.g., 72" min="40" max="200" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-stethoscope"></i> Assess Risk Level
+                </button>
+            </form>
+        </div>
+
+        <!-- Result Section -->
+        {% if result %}
+        <div class="result-section">
+            <div class="result-card show">
+                <div class="icon-circle">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="result-title">Assessment Result</div>
+                
+                {% if result == 'high risk' or result == 'High Risk' %}
+                    <div class="risk-badge high">
+                        <i class="fas fa-exclamation-triangle"></i> HIGH RISK
+                    </div>
+                    <p class="info-text">
+                        <strong>⚠️ Important:</strong> The assessment indicates a high-risk condition. 
+                        Please consult with a healthcare professional immediately for proper medical evaluation and care.
+                    </p>
+                {% elif result == 'medium risk' or result == 'Medium Risk' %}
+                    <div class="risk-badge medium">
+                        <i class="fas fa-exclamation-circle"></i> MEDIUM RISK
+                    </div>
+                    <p class="info-text">
+                        <strong>📋 Note:</strong> The assessment indicates a medium-risk condition. 
+                        Regular medical check-ups and monitoring are recommended.
+                    </p>
+                {% else %}
+                    <div class="risk-badge low">
+                        <i class="fas fa-check"></i> LOW RISK
+                    </div>
+                    <p class="info-text">
+                        <strong>✅ Good News:</strong> The assessment indicates a low-risk condition. 
+                        Continue with regular health monitoring and healthy lifestyle practices.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 Maternal Health Risk Prediction System | Powered by Machine Learning</p>
+        <p style="font-size: 0.9rem; margin-top: 10px;">⚕️ This tool is for informational purposes only. Always consult qualified healthcare professionals.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation and visual feedback
+        const form = document.getElementById('healthForm');
+        const inputs = form.querySelectorAll('input');
+
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.value) {
+                    this.style.borderColor = '#667eea';
+                }
+            });
+
+            input.addEventListener('focus', function() {
+                this.style.boxShadow = '0 0 0 0.2rem rgba(102, 126, 234, 0.25)';
+            });
+        });
+
+        // Submit animation
+        form.addEventListener('submit', function(e) {
+            const btn = form.querySelector('.submit-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
